@@ -1,9 +1,10 @@
 import { QueryClient } from '@tanstack/react-query'
 import { ApiError } from '@/api/client'
+import { subscribe } from '@/features/auth/session'
 
-/// Client errors (4xx) are not retried.
+/// Client errors (4xx) are not retried. Cached data is dropped when a user signs in or out.
 export function createQueryClient() {
-  return new QueryClient({
+  const client = new QueryClient({
     defaultOptions: {
       queries: {
         staleTime: 60_000,
@@ -11,4 +12,6 @@ export function createQueryClient() {
       },
     },
   })
+  subscribe(() => void client.resetQueries())
+  return client
 }

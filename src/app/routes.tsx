@@ -1,10 +1,15 @@
 import type { RouteObject } from 'react-router'
+import { RequireAdmin } from '@/features/auth/guards'
+import { callbackLoader } from '@/features/auth/oauth'
 import { AdminLayout } from '@/layouts/AdminLayout'
 import { StoreLayout } from '@/layouts/StoreLayout'
 import { DashboardPage } from '@/pages/admin/DashboardPage'
+import { CallbackPage } from '@/pages/CallbackPage'
 import { ErrorPage } from '@/pages/ErrorPage'
 import { HomePage } from '@/pages/HomePage'
+import { LoginPage } from '@/pages/LoginPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
+import { RegisterPage } from '@/pages/RegisterPage'
 
 export const routes: RouteObject[] = [
   {
@@ -14,13 +19,16 @@ export const routes: RouteObject[] = [
         Component: StoreLayout,
         children: [
           { index: true, Component: HomePage },
+          { path: 'login', Component: LoginPage },
+          { path: 'register', Component: RegisterPage },
+          { path: 'callback', loader: callbackLoader, Component: CallbackPage, HydrateFallback: () => null },
           { path: '*', Component: NotFoundPage },
         ],
       },
       {
         path: 'admin',
-        Component: AdminLayout,
-        children: [{ index: true, Component: DashboardPage }],
+        Component: RequireAdmin,
+        children: [{ Component: AdminLayout, children: [{ index: true, Component: DashboardPage }] }],
       },
     ],
   },

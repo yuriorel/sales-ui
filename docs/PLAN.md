@@ -2,7 +2,7 @@
 
 A modern web storefront and admin console for the Sales Online API (`../sales`), with sign-in through the OAuth2 broker (`../oauth2broker`) or a username and password.
 
-Status: **approved**. Phases 0 to 2 done.
+Status: **approved**. Phases 0 to 3 done.
 
 ## Decisions
 
@@ -74,13 +74,14 @@ Sources: Baymard Institute research on [product lists and filtering](https://bay
 
 ## Phase 3 - Authentication
 
-- [ ] PKCE helper (verifier, S256 challenge, `state`) with unit tests
-- [ ] "Sign in with OAuth2" redirects to the broker `/authorize`; `/callback` checks `state`, exchanges the code through `/oauth/token`, stores tokens and returns to the original page
-- [ ] Refresh token used once on a `401`, then sign-out; sign-out revokes through `/oauth/revoke`
-- [ ] Password sign-in form: validates credentials with `GET users/me` using Basic
-- [ ] Registration page; signs the new user in afterwards
-- [ ] `useAuth` hook exposes the user (from `users/me`) and roles; `RequireAuth` and `RequireAdmin` route guards
-- [ ] Unit tests: PKCE, callback (good and bad `state`), refresh on `401`, guards, login and register forms (MSW)
+- [x] PKCE helper (verifier, S256 challenge, `state`) with unit tests
+- [x] "Sign in with OAuth2" redirects to the broker `/authorize`; `/callback` checks `state`, exchanges the code through `/oauth/token`, stores tokens and returns to the original page
+- [x] Refresh token used once on a `401`, then sign-out; sign-out revokes through `/oauth/revoke`. Concurrent `401`s share one refresh (the broker rotates refresh tokens). When the refresh fails, the request is retried without credentials so public data still loads (the API rejects a bad bearer token even on public endpoints)
+- [x] Password sign-in form: validates credentials with `GET users/me` using Basic
+- [x] Registration page; signs the new user in afterwards
+- [x] `useAuth` hook exposes the user (from `users/me`) and roles; `RequireAuth` and `RequireAdmin` route guards. Header account menu (sign in, or user name, Admin for admins, sign out). Query data is reset on sign-in and sign-out
+- [x] Unit tests: PKCE, callback (good and bad `state`), refresh on `401`, guards, login and register forms (MSW) (40 tests in all)
+- [x] Checked against the live broker and API: Basic sign-in as `admin` reaches `/admin`, `customer` is sent away from it, OAuth2 sign-in as `alice` returns signed in, an invalid access token is refreshed once and retried, sign-out revokes both tokens, registration signs the new user in. The sales API validates JWTs locally, so a revoked access token stays usable there until it expires (backend behavior)
 
 ## Phase 4 - Catalog
 
