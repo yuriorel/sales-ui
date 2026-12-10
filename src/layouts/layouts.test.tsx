@@ -2,8 +2,9 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { ApiError } from '@/api/client'
+import { startSession } from '@/features/auth/session'
 import { ErrorPage } from '@/pages/ErrorPage'
-import { categoriesHandler } from '@/test/fixtures'
+import { admin, categoriesHandler, meHandler } from '@/test/fixtures'
 import { renderRoute } from '@/test/render'
 import { server } from '@/test/server'
 
@@ -37,8 +38,10 @@ describe('store layout', () => {
 
 describe('admin layout', () => {
   it('renders the sidebar with the current page marked', async () => {
+    server.use(meHandler(admin))
+    startSession({ kind: 'basic', credentials: 'x' })
     renderRoute('/admin')
-    const nav = screen.getByRole('navigation', { name: 'Admin' })
+    const nav = await screen.findByRole('navigation', { name: 'Admin' })
     expect(within(nav).getByRole('link', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'page')
     expect(within(nav).getByRole('link', { name: 'Products' })).not.toHaveAttribute('aria-current')
     expect(screen.getByRole('heading', { name: 'Dashboard' })).toBeInTheDocument()

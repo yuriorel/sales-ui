@@ -5,6 +5,7 @@ import { ThemeToggle } from '@/components/ThemeToggle'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { categoriesQuery } from '@/features/catalog/queries'
+import { AccountMenu } from './AccountMenu'
 
 export function Header() {
   const { data: categories = [] } = useQuery(categoriesQuery)
@@ -37,6 +38,7 @@ export function Header() {
         </Link>
         <div className="ml-auto flex items-center gap-1">
           <ThemeToggle />
+          <AccountMenu />
         </div>
       </div>
       <nav

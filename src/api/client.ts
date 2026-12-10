@@ -1,4 +1,6 @@
 import createClient, { type Middleware } from 'openapi-fetch'
+import { refreshSession } from '@/features/auth/oauth'
+import { authorization } from '@/features/auth/session'
 import type { paths } from './schema'
 
 /// An RFC 9457 problem response from the sales API.
@@ -17,17 +19,10 @@ export class ApiError extends Error {
 
 type Problem = { title?: string; detail?: string; correlationId?: string }
 
-let authorization: () => string | undefined = () => undefined
-
-/// Sets the source of the `Authorization` header value (`Bearer ...` or `Basic ...`).
-export function setAuthorization(get: () => string | undefined) {
-  authorization = get
-}
-
 const middleware: Middleware = {
   onRequest({ request }) {
     const value = authorization()
-    if (value) request.headers.set('Authorization', value)
+    if (value && !request.headers.has('Authorization')) request.headers.set('Authorization', value)
     return request
   },
   async onResponse({ response }) {
@@ -42,8 +37,20 @@ const middleware: Middleware = {
   },
 }
 
-// `fetch` is looked up per call so test mocks installed after import are used.
-export const api = createClient<paths>({ baseUrl: window.location.origin, fetch: (request) => fetch(request) })
+/// Sends a request; on a `401` for the session's credentials, refreshes them once and retries.
+/// If the refresh fails the user is signed out and the request is retried without credentials, so public data still loads.
+async function send(request: Request) {
+  const retry = request.clone()
+  const response = await fetch(request)
+  if (response.status !== 401 || request.headers.get('Authorization') !== authorization()) return response
+  await refreshSession()
+  const value = authorization()
+  if (value) retry.headers.set('Authorization', value)
+  else retry.headers.delete('Authorization')
+  return fetch(retry)
+}
+
+export const api = createClient<paths>({ baseUrl: window.location.origin, fetch: send })
 api.use(middleware)
 
 /// The body of a successful call; failures have already been thrown as `ApiError`.

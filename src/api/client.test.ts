@@ -1,18 +1,17 @@
 import { http, HttpResponse } from 'msw'
-import { afterEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
+import { startSession } from '@/features/auth/session'
 import { server } from '@/test/server'
 import { categories, categoriesHandler } from '@/test/fixtures'
-import { api, ApiError, data, setAuthorization } from './client'
+import { api, ApiError, data } from './client'
 
 describe('api client', () => {
-  afterEach(() => setAuthorization(() => undefined))
-
   it('returns the body of a successful call', async () => {
     server.use(categoriesHandler)
     await expect(data(api.GET('/api/v1/categories'))).resolves.toEqual(categories)
   })
 
-  it('adds the Authorization header when one is set', async () => {
+  it('adds the Authorization header of the session', async () => {
     let header: string | null = null
     server.use(
       http.get('*/api/v1/cart', ({ request }) => {
@@ -20,7 +19,7 @@ describe('api client', () => {
         return HttpResponse.json({ items: [] })
       }),
     )
-    setAuthorization(() => 'Bearer abc')
+    startSession({ kind: 'oauth', accessToken: 'abc' })
     await api.GET('/api/v1/cart')
     expect(header).toBe('Bearer abc')
   })
