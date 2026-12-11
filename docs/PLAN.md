@@ -2,7 +2,7 @@
 
 A modern web storefront and admin console for the Sales Online API (`../sales`), with sign-in through the OAuth2 broker (`../oauth2broker`) or a username and password.
 
-Status: **approved**. Phases 0 to 4 done.
+Status: **approved**. Phases 0 to 5 done.
 
 ## Decisions
 
@@ -95,9 +95,10 @@ Sources: Baymard Institute research on [product lists and filtering](https://bay
 
 ## Phase 5 - Search and AI assistant
 
-- [ ] Header search box; results page with mode switch (hybrid, full text, semantic)
-- [ ] Assistant panel: question box, answer with cited products; available from the header and from the product page (scoped to that product if the API supports it)
-- [ ] Unit tests: search query params, assistant request and answer rendering
+- [x] Header search box (own row on mobile); results page `/search?q=&mode=` with a mode switch (Hybrid, Keyword, Semantic) kept in the URL and in later searches. Up to 20 hits, shown as product cards; each card's images and stock come from `GET products/{id}`
+- [x] Assistant: "Ask AI" side sheet in the header (answers kept while the app is open) and an "Ask about this product" box on the product page (sends `productId`). Answer rendered as Markdown; sources numbered as the answer cites them (`[1]`, `[2]`), with product links in the sheet. Signed-out shoppers get a sign-in link; API errors shown inline
+- [x] Unit tests: header search, search request params, mode switch, empty state, assistant sign-in prompt, request body with and without `productId`, Markdown answer and sources, history kept, API error (68 tests in all)
+- [x] Checked in a browser against the live API: search in each mode, the assistant on a product page and in the header sheet as `customer`, the mobile header and sheet, no console errors
 
 ## Phase 6 - Cart, checkout, orders
 

@@ -1,11 +1,46 @@
 import { useQuery } from '@tanstack/react-query'
-import { Menu } from 'lucide-react'
-import { Link, NavLink } from 'react-router'
+import { Menu, Search } from 'lucide-react'
+import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
+import { AssistantSheet } from '@/features/assistant/Assistant'
 import { categoriesQuery } from '@/features/catalog/queries'
 import { AccountMenu } from './AccountMenu'
+
+function SearchBox({ className }: { className?: string }) {
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const [params] = useSearchParams()
+  const current = pathname === '/search' ? (params.get('q') ?? '') : ''
+  return (
+    <form
+      role="search"
+      className={className}
+      onSubmit={(e) => {
+        e.preventDefault()
+        const q = String(new FormData(e.currentTarget).get('q')).trim()
+        if (!q) return
+        const mode = pathname === '/search' ? params.get('mode') : null
+        navigate(`/search?${new URLSearchParams(mode ? { q, mode } : { q })}`)
+      }}
+    >
+      <div className="relative">
+        <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          key={current}
+          name="q"
+          type="search"
+          defaultValue={current}
+          placeholder="Search products"
+          aria-label="Search products"
+          className="pl-8"
+        />
+      </div>
+    </form>
+  )
+}
 
 export function Header() {
   const { data: categories = [] } = useQuery(categoriesQuery)
@@ -13,7 +48,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-4 py-3">
         <Sheet>
           <SheetTrigger asChild>
             <Button variant="ghost" size="icon" className="md:hidden" aria-label="Open menu">
@@ -36,7 +71,9 @@ export function Header() {
         <Link to="/" className="text-lg font-semibold tracking-tight">
           Sales Online
         </Link>
+        <SearchBox className="order-last w-full md:order-none md:mx-6 md:w-auto md:max-w-md md:flex-1" />
         <div className="ml-auto flex items-center gap-1">
+          <AssistantSheet />
           <ThemeToggle />
           <AccountMenu />
         </div>
