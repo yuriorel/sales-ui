@@ -2,7 +2,7 @@
 
 A modern web storefront and admin console for the Sales Online API (`../sales`), with sign-in through the OAuth2 broker (`../oauth2broker`) or a username and password.
 
-Status: **approved**. Phases 0 to 3 done.
+Status: **approved**. Phases 0 to 4 done.
 
 ## Decisions
 
@@ -85,12 +85,13 @@ Sources: Baymard Institute research on [product lists and filtering](https://bay
 
 ## Phase 4 - Catalog
 
-- [ ] Home page: hero, category tiles, featured products (top rated)
-- [ ] Product listing: category filter, tag filter (any/all), sort, pagination; state kept in the URL query string
-- [ ] Product card: image, name, brand, price, rating
-- [ ] Product page: image gallery, details, attributes, stock, quantity selector, add to cart, user guide rendered from Markdown
-- [ ] Loading skeletons and empty states
-- [ ] Unit tests: listing URL state, product page renders data and guide, add to cart sends the right request
+- [x] Home page: hero, category tiles, "Top rated" and "New arrivals" rows
+- [x] Product listing: category filter, tag filter (any/all), sort, numbered pagination, removable filter chips with "Clear all"; state kept in the URL query string. Filters in a sheet on mobile. The API has no tag list, so the tags come from the selected category's products (up to 100, more than any category holds) and the tag filter shows once a category is chosen
+- [x] Product card: image, brand, name, rating, price, low-stock label
+- [x] Product page: breadcrumbs, image gallery, price, stock, quantity selector, add to cart (toast; signed-out shoppers go to sign in and back), tabs for description, specifications and the user guide (Markdown with GFM tables, contents list linking to its sections). Seed attributes that contradict live data (`availability`, `discountPercentage`) are not shown
+- [x] Loading skeletons and empty states; an unknown product shows the not-found page
+- [x] Unit tests: listing URL state, filters, sort, pagination, cards, product page with guide, add to cart request, sign-in redirect, API error toast (60 tests in all)
+- [x] Checked in a browser against the live API: home, listing filters and sort, pagination, product guide tables and contents links, add to cart as `customer`, the mobile filter sheet, no console errors
 
 ## Phase 5 - Search and AI assistant
 
