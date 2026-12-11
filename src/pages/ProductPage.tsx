@@ -8,6 +8,7 @@ import type { components } from '@/api/schema'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { AssistantChat, type Exchange } from '@/features/assistant/Assistant'
 import { useAddToCart } from '@/features/cart/queries'
 import { ProductImage, Rating, StockLabel } from '@/features/catalog/ProductCard'
 import { guideQuery, productQuery } from '@/features/catalog/queries'
@@ -145,6 +146,18 @@ function Specifications({ product }: { product: Product }) {
   )
 }
 
+function AskAboutProduct({ id }: { id: number }) {
+  const [history, setHistory] = useState<Exchange[]>([])
+  return (
+    <section aria-labelledby="ask-heading" className="flex max-w-2xl flex-col gap-3 rounded-lg border p-4">
+      <h2 id="ask-heading" className="font-semibold">
+        Ask about this product
+      </h2>
+      <AssistantChat productId={id} history={history} onAnswer={(e) => setHistory((h) => [...h, e])} />
+    </section>
+  )
+}
+
 function ProductSkeleton() {
   return (
     <div className="grid gap-10 md:grid-cols-2" aria-busy="true">
@@ -225,6 +238,8 @@ export function ProductPage() {
           <Guide id={product.id} sections={guide.sections} />
         </TabsContent>
       </Tabs>
+
+      <AskAboutProduct key={id} id={id} />
     </div>
   )
 }
