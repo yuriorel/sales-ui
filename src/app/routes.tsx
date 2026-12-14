@@ -12,6 +12,7 @@ import { NotFoundPage } from '@/pages/NotFoundPage'
 import { ProductPage } from '@/pages/ProductPage'
 import { ProductsPage } from '@/pages/ProductsPage'
 import { RegisterPage } from '@/pages/RegisterPage'
+import { SearchPage } from '@/pages/SearchPage'
 
 export const routes: RouteObject[] = [
   {
@@ -23,6 +24,7 @@ export const routes: RouteObject[] = [
           { index: true, Component: HomePage },
           { path: 'products', Component: ProductsPage },
           { path: 'products/:id', Component: ProductPage },
+          { path: 'search', Component: SearchPage },
           { path: 'login', Component: LoginPage },
           { path: 'register', Component: RegisterPage },
           { path: 'callback', loader: callbackLoader, Component: CallbackPage, HydrateFallback: () => null },
