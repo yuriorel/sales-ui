@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
-import { ChevronRight, Minus, Plus } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import Markdown from 'react-markdown'
 import { Link, useParams } from 'react-router'
 import remarkGfm from 'remark-gfm'
 import type { components } from '@/api/schema'
+import { Quantity } from '@/components/Quantity'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -88,34 +89,6 @@ function Gallery({ product }: { product: Product }) {
           ))}
         </div>
       )}
-    </div>
-  )
-}
-
-function Quantity({ value, max, onChange }: { value: number; max: number; onChange: (value: number) => void }) {
-  return (
-    <div className="flex items-center rounded-lg border">
-      <Button
-        variant="ghost"
-        size="icon-lg"
-        onClick={() => onChange(value - 1)}
-        disabled={value <= 1}
-        aria-label="Decrease quantity"
-      >
-        <Minus />
-      </Button>
-      <span className="w-8 text-center tabular-nums" aria-label="Quantity">
-        {value}
-      </span>
-      <Button
-        variant="ghost"
-        size="icon-lg"
-        onClick={() => onChange(value + 1)}
-        disabled={value >= max}
-        aria-label="Increase quantity"
-      >
-        <Plus />
-      </Button>
     </div>
   )
 }

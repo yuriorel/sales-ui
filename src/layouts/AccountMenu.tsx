@@ -36,6 +36,9 @@ export function AccountMenu() {
       <DropdownMenuContent align="end">
         <DropdownMenuLabel>{user?.username}</DropdownMenuLabel>
         <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link to="/orders">Orders</Link>
+        </DropdownMenuItem>
         {isAdmin && (
           <DropdownMenuItem asChild>
             <Link to="/admin">Admin</Link>

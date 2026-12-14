@@ -1,14 +1,18 @@
 import type { RouteObject } from 'react-router'
-import { RequireAdmin } from '@/features/auth/guards'
+import { RequireAdmin, RequireAuth } from '@/features/auth/guards'
 import { callbackLoader } from '@/features/auth/oauth'
 import { AdminLayout } from '@/layouts/AdminLayout'
 import { StoreLayout } from '@/layouts/StoreLayout'
 import { DashboardPage } from '@/pages/admin/DashboardPage'
 import { CallbackPage } from '@/pages/CallbackPage'
+import { CartPage } from '@/pages/CartPage'
+import { CheckoutPage } from '@/pages/CheckoutPage'
 import { ErrorPage } from '@/pages/ErrorPage'
 import { HomePage } from '@/pages/HomePage'
 import { LoginPage } from '@/pages/LoginPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
+import { OrderPage } from '@/pages/OrderPage'
+import { OrdersPage } from '@/pages/OrdersPage'
 import { ProductPage } from '@/pages/ProductPage'
 import { ProductsPage } from '@/pages/ProductsPage'
 import { RegisterPage } from '@/pages/RegisterPage'
@@ -27,6 +31,15 @@ export const routes: RouteObject[] = [
           { path: 'search', Component: SearchPage },
           { path: 'login', Component: LoginPage },
           { path: 'register', Component: RegisterPage },
+          {
+            Component: RequireAuth,
+            children: [
+              { path: 'cart', Component: CartPage },
+              { path: 'checkout', Component: CheckoutPage },
+              { path: 'orders', Component: OrdersPage },
+              { path: 'orders/:id', Component: OrderPage },
+            ],
+          },
           { path: 'callback', loader: callbackLoader, Component: CallbackPage, HydrateFallback: () => null },
           { path: '*', Component: NotFoundPage },
         ],
