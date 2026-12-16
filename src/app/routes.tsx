@@ -15,6 +15,7 @@ import { OrderPage } from '@/pages/OrderPage'
 import { OrdersPage } from '@/pages/OrdersPage'
 import { ProductPage } from '@/pages/ProductPage'
 import { ProductsPage } from '@/pages/ProductsPage'
+import { ProfilePage } from '@/pages/ProfilePage'
 import { RegisterPage } from '@/pages/RegisterPage'
 import { SearchPage } from '@/pages/SearchPage'
 
@@ -38,6 +39,7 @@ export const routes: RouteObject[] = [
               { path: 'checkout', Component: CheckoutPage },
               { path: 'orders', Component: OrdersPage },
               { path: 'orders/:id', Component: OrderPage },
+              { path: 'profile', Component: ProfilePage },
             ],
           },
           { path: 'callback', loader: callbackLoader, Component: CallbackPage, HydrateFallback: () => null },

@@ -2,7 +2,7 @@
 
 A modern web storefront and admin console for the Sales Online API (`../sales`), with sign-in through the OAuth2 broker (`../oauth2broker`) or a username and password.
 
-Status: **approved**. Phases 0 to 6 done.
+Status: **approved**. Phases 0 to 7 done.
 
 ## Decisions
 
@@ -21,7 +21,7 @@ Status: **approved**. Phases 0 to 6 done.
 ### Endpoints used (sales API, `/api/v1`)
 
 - Public: `GET categories`, `GET products` (`category`, `tag`, `matchAll`, `attr`, `sort` = `NAME|PRICE|PRICE_DESC|RATING|NEWEST`, `page`, `size`), `GET products/{id}`, `GET products/{id}/guide` (Markdown), `GET search` (`q`, `mode` = `FULLTEXT|SEMANTIC|HYBRID`, `limit`), `POST auth/register`
-- Customer: `GET/PUT users/me`, `GET/DELETE cart`, `POST cart/items`, `PATCH/DELETE cart/items/{productId}`, `POST/GET orders`, `GET orders/{id}`, `POST orders/{id}/cancel`, `POST ai/ask`
+- Customer: `GET/PUT users/me` (`PUT` sets the default address and preferences; the email cannot be changed), `GET/DELETE cart`, `POST cart/items`, `PATCH/DELETE cart/items/{productId}`, `POST/GET orders`, `GET orders/{id}`, `POST orders/{id}/cancel`, `POST ai/ask`
 - Admin: `POST products`, `PUT/DELETE products/{id}`, `PUT products/{id}/inventory`, `POST categories`, `PUT/DELETE categories/{id}`, `GET admin/stats/categories`
 
 Errors are RFC 9457 problem responses; the UI shows their `detail` and `correlationId`.
@@ -111,8 +111,9 @@ Sources: Baymard Institute research on [product lists and filtering](https://bay
 
 ## Phase 7 - Profile
 
-- [ ] Profile page: view and edit email and default address (`PUT users/me`)
-- [ ] Unit tests: form validation and save
+- [x] Profile page: username, email, sign-in method and member date (read only: the API cannot change the email), default shipping address edited and saved with `PUT users/me`. The API replaces the whole profile, so the stored preferences are sent back unchanged. Linked from the account menu
+- [x] Unit tests: details and prefilled address, save request body (trimmed, preferences kept), empty address, form validation, API error, menu link, sign-in redirect (89 tests in all)
+- [x] Checked in a browser against the live API as `customer`: an address saved and still there after a reload, no console errors
 
 ## Phase 8 - Admin
 
