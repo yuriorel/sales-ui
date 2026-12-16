@@ -2,7 +2,7 @@
 
 A modern web storefront and admin console for the Sales Online API (`../sales`), with sign-in through the OAuth2 broker (`../oauth2broker`) or a username and password.
 
-Status: **approved**. Phases 0 to 5 done.
+Status: **approved**. Phases 0 to 6 done.
 
 ## Decisions
 
@@ -102,11 +102,12 @@ Sources: Baymard Institute research on [product lists and filtering](https://bay
 
 ## Phase 6 - Cart, checkout, orders
 
-- [ ] Cart badge in the header; cart page to change quantities, remove items, clear the cart, see totals
-- [ ] Checkout: shipping address (prefilled from the profile's default address), review, place order (`202`)
-- [ ] Order page polls `GET orders/{id}` until the status leaves `PENDING`; shows `CONFIRMED` or `REJECTED` with the reason
-- [ ] Order history with pagination; cancel where the API allows it
-- [ ] Unit tests: cart updates, checkout validation, status polling stops on a final status
+- [x] Cart badge in the header; cart page to change quantities (up to the stock), remove items, clear the cart, see totals. Line images come from `GET products/{id}` (cart lines carry none). "Add to cart" toast has a "View cart" action
+- [x] Checkout: shipping address (prefilled from the profile's default address, validated as the API does), review, place order (`202`); an empty cart goes back to the cart page
+- [x] Order page polls `GET orders/{id}` every second until the status leaves `PENDING`; shows `CONFIRMED`, or `REJECTED` and `CANCELLED` with the reason
+- [x] Order history with pagination (page in the URL); cancel on the order page for `PENDING` and `CONFIRMED` orders, polling until the order is `CANCELLED`
+- [x] Unit tests: header count, cart quantity, remove, clear, API error, checkout prefill and request body, address validation, API error, status polling stops on a final status, rejection reason, cancel, history pagination (84 tests in all)
+- [x] Checked in a browser against the live API as `customer`: add to cart, change quantity, check out, order goes from Pending to Confirmed, cancel, order history at a mobile viewport, no console errors
 
 ## Phase 7 - Profile
 

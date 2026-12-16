@@ -101,3 +101,31 @@ export const productHandlers = (stock?: number) => [
     HttpResponse.text(guide, { headers: { 'Content-Type': 'text/markdown' } }),
   ),
 ]
+
+export const cart = (quantity = 2): components['schemas']['Cart'] => ({
+  items: [
+    { productId: 7, productName: 'Aurora Speaker', unitPrice: 59, currency: 'USD', quantity, stock: 12 },
+    { productId: 8, productName: 'Nova Headphones', unitPrice: 100, currency: 'USD', quantity: 1, stock: 3 },
+  ],
+  total: 59 * quantity + 100,
+})
+
+export const order = (
+  status: components['schemas']['Order']['status'] = 'PENDING',
+  reason = '',
+): components['schemas']['Order'] => ({
+  id: '3f2a9c1e-0000-0000-0000-000000000001',
+  userId: customer.id,
+  username: 'customer',
+  status,
+  total: 218,
+  currency: 'USD',
+  shippingAddress: address,
+  items: [
+    { productId: 7, productName: 'Aurora Speaker', unitPrice: 59, currency: 'USD', quantity: 2 },
+    { productId: 8, productName: 'Nova Headphones', unitPrice: 100, currency: 'USD', quantity: 1 },
+  ],
+  statusHistory: [{ status, at: '2026-01-02T10:00:00Z', reason }],
+  createdAt: '2026-01-02T10:00:00Z',
+  updatedAt: '2026-01-02T10:00:00Z',
+})

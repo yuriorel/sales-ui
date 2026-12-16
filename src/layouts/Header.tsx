@@ -8,6 +8,7 @@ import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/com
 import { AssistantSheet } from '@/features/assistant/Assistant'
 import { categoriesQuery } from '@/features/catalog/queries'
 import { AccountMenu } from './AccountMenu'
+import { CartButton } from './CartButton'
 
 function SearchBox({ className }: { className?: string }) {
   const navigate = useNavigate()
@@ -76,6 +77,7 @@ export function Header() {
           <AssistantSheet />
           <ThemeToggle />
           <AccountMenu />
+          <CartButton />
         </div>
       </div>
       <nav
