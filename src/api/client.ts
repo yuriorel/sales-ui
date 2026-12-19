@@ -3,21 +3,25 @@ import { refreshSession } from '@/features/auth/oauth'
 import { authorization } from '@/features/auth/session'
 import type { paths } from './schema'
 
-/// An RFC 9457 problem response from the sales API.
+export type Violation = { field: string; message: string }
+
+/// An RFC 9457 problem response from the sales API; validation failures list the rejected fields in `errors`.
 export class ApiError extends Error {
   readonly status: number
   readonly detail?: string
   readonly correlationId?: string
+  readonly errors: Violation[]
 
-  constructor(status: number, title: string, detail?: string, correlationId?: string) {
+  constructor(status: number, title: string, detail?: string, correlationId?: string, errors: Violation[] = []) {
     super(title)
     this.status = status
     this.detail = detail
     this.correlationId = correlationId
+    this.errors = errors
   }
 }
 
-type Problem = { title?: string; detail?: string; correlationId?: string }
+type Problem = { title?: string; detail?: string; correlationId?: string; errors?: Violation[] }
 
 const middleware: Middleware = {
   onRequest({ request }) {
@@ -33,6 +37,7 @@ const middleware: Middleware = {
       problem.title ?? response.statusText,
       problem.detail,
       problem.correlationId ?? response.headers.get('X-Correlation-Id') ?? undefined,
+      problem.errors,
     )
   },
 }

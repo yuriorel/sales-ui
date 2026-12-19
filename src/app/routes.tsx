@@ -3,7 +3,10 @@ import { RequireAdmin, RequireAuth } from '@/features/auth/guards'
 import { callbackLoader } from '@/features/auth/oauth'
 import { AdminLayout } from '@/layouts/AdminLayout'
 import { StoreLayout } from '@/layouts/StoreLayout'
+import { AdminProductsPage } from '@/pages/admin/AdminProductsPage'
+import { CategoriesPage } from '@/pages/admin/CategoriesPage'
 import { DashboardPage } from '@/pages/admin/DashboardPage'
+import { ProductFormPage } from '@/pages/admin/ProductFormPage'
 import { CallbackPage } from '@/pages/CallbackPage'
 import { CartPage } from '@/pages/CartPage'
 import { CheckoutPage } from '@/pages/CheckoutPage'
@@ -49,7 +52,18 @@ export const routes: RouteObject[] = [
       {
         path: 'admin',
         Component: RequireAdmin,
-        children: [{ Component: AdminLayout, children: [{ index: true, Component: DashboardPage }] }],
+        children: [
+          {
+            Component: AdminLayout,
+            children: [
+              { index: true, Component: DashboardPage },
+              { path: 'products', Component: AdminProductsPage },
+              { path: 'products/new', Component: ProductFormPage },
+              { path: 'products/:id', Component: ProductFormPage },
+              { path: 'categories', Component: CategoriesPage },
+            ],
+          },
+        ],
       },
     ],
   },

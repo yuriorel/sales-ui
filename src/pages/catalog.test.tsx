@@ -3,7 +3,15 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
 import { startSession } from '@/features/auth/session'
-import { categoriesHandler, customer, meHandler, productHandlers, productsHandler, summary } from '@/test/fixtures'
+import {
+  categoriesHandler,
+  customer,
+  meHandler,
+  productDetails,
+  productHandlers,
+  productsHandler,
+  summary,
+} from '@/test/fixtures'
 import { renderRoute } from '@/test/render'
 import { server } from '@/test/server'
 
@@ -150,6 +158,24 @@ describe('product page', () => {
 
     expect(await screen.findByText('Out of stock')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Add to cart' })).not.toBeInTheDocument()
+  })
+
+  it('shows a product saved without brand, rating and dimensions', async () => {
+    const details = productDetails()
+    server.use(
+      categoriesHandler,
+      http.get('*/api/v1/products/7', () =>
+        HttpResponse.json({ ...details, product: { ...details.product, brand: null, rating: null, dimensions: null } }),
+      ),
+    )
+    renderRoute('/products/7')
+
+    expect(await screen.findByRole('heading', { name: 'Aurora Speaker' })).toBeInTheDocument()
+    expect(screen.queryByLabelText(/^Rated/)).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('tab', { name: 'Specifications' }))
+    expect(screen.getByText('AUR-SPK-001')).toBeInTheDocument()
+    expect(screen.queryByText('Dimensions')).not.toBeInTheDocument()
+    expect(screen.queryByText('Brand')).not.toBeInTheDocument()
   })
 
   it('shows the not-found page for an unknown product', async () => {

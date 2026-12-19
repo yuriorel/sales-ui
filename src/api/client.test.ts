@@ -55,6 +55,24 @@ describe('api client', () => {
     })
   })
 
+  it('keeps the rejected fields of a validation problem', async () => {
+    server.use(
+      http.post('*/api/v1/categories', () =>
+        HttpResponse.json(
+          {
+            title: 'Bad Request',
+            status: 400,
+            detail: 'Request validation failed',
+            errors: [{ field: 'slug', message: 'must not be blank' }],
+          },
+          { status: 400, headers: { 'Content-Type': 'application/problem+json' } },
+        ),
+      ),
+    )
+    const error = await api.POST('/api/v1/categories', { body: { slug: '', name: 'X' } }).catch((e: unknown) => e)
+    expect(error).toMatchObject({ status: 400, errors: [{ field: 'slug', message: 'must not be blank' }] })
+  })
+
   it('throws an ApiError for a response without a problem body', async () => {
     server.use(
       http.get(
