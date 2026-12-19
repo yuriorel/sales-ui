@@ -7,7 +7,9 @@ import { cn } from '@/lib/utils'
 
 export type ProductSummary = components['schemas']['ProductSummary']
 
-export function Rating({ value }: { value: number }) {
+/// A product's rating; nothing for a product without one (`null` from the API).
+export function Rating({ value }: { value: number | null }) {
+  if (value === null) return null
   return (
     <span className="inline-flex items-center gap-1 text-sm text-muted-foreground">
       <Star className="size-3.5 fill-amber-400 text-amber-400" aria-hidden />
