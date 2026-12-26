@@ -1,6 +1,7 @@
 import { LayoutDashboard, Package, Tags } from 'lucide-react'
 import { Link, NavLink, Outlet } from 'react-router'
 import { ThemeToggle } from '@/components/ThemeToggle'
+import { Toaster } from '@/components/ui/sonner'
 import { cn } from '@/lib/utils'
 
 const links = [
@@ -41,6 +42,7 @@ export function AdminLayout() {
       <main className="flex-1 p-6">
         <Outlet />
       </main>
+      <Toaster position="bottom-right" />
     </div>
   )
 }

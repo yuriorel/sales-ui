@@ -98,14 +98,15 @@ const hidden = ['availability', 'discountPercentage']
 const label = (key: string) => key.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase()
 
 function Specifications({ product }: { product: Product }) {
-  const { width, height, depth } = product.dimensions
+  // Brand and dimensions are `null` for products saved without them.
+  const d = product.dimensions as Product['dimensions'] | null
   const rows: [string, string][] = [
     ['SKU', product.sku],
-    ['Brand', product.brand],
+    ...(product.brand ? [['Brand', product.brand] as [string, string]] : []),
     ...Object.entries(product.attributes)
       .filter(([k]) => !hidden.includes(k))
       .map(([k, v]): [string, string] => [label(k), String(v)]),
-    ['Dimensions', `${width} x ${height} x ${depth} cm`],
+    ...(d ? [['Dimensions', `${d.width} x ${d.height} x ${d.depth} cm`] as [string, string]] : []),
   ]
   return (
     <dl className="grid max-w-xl grid-cols-[10rem_1fr] gap-x-4 gap-y-2 text-sm">

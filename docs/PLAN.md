@@ -2,7 +2,7 @@
 
 A modern web storefront and admin console for the Sales Online API (`../sales`), with sign-in through the OAuth2 broker (`../oauth2broker`) or a username and password.
 
-Status: **approved**. Phases 0 to 7 done.
+Status: **approved**. Phases 0 to 8 done.
 
 ## Decisions
 
@@ -48,7 +48,7 @@ Sources: Baymard Institute research on [product lists and filtering](https://bay
 - **Checkout**: one page. Shipping address prefilled from the profile's default address, order summary, "Place order". No card fields: payment is mocked on the server. Then the order page.
 - **Orders**: order page shows a status badge (Pending with a spinner, Confirmed, Rejected with the reason, Cancelled) and polls while pending. Order history is a table with pagination.
 - **Sign in**: one page with "Sign in with OAuth2" first and a username/password form below, plus a link to register.
-- **Admin** (`/admin`): sidebar layout (Dashboard, Products, Categories). Dashboard shows category stats as cards. Products: data table with category filter and pagination; create and edit on their own page with Details and User guide tabs; stock edited inline; delete with a confirmation dialog. Categories: table with create and edit in a dialog.
+- **Admin** (`/admin`): sidebar layout (Dashboard, Products, Categories). Dashboard shows category stats as cards. Products: data table with search, category filter and pagination; create and edit on their own page with Details and User guide sections (one form, so a required field is never hidden in an inactive tab); stock edited inline; delete with a confirmation dialog. Categories: table with create and edit in a dialog.
 - **Feedback**: skeletons while loading, empty states with a next step, toasts for success, inline errors on forms, a problem's `detail` and `correlationId` on error pages.
 - **Visual direction**: shadcn `radix-nova` neutral palette with a near-black primary, so product images carry the color. Green and amber for stock labels, red for errors. Geist Variable font. Light and dark themes, following the system setting until the user picks one. Mobile first with the Tailwind breakpoints (`sm` 640, `md` 768, `lg` 1024, `xl` 1280); content width capped at 1280 px. Icons from lucide.
 
@@ -117,11 +117,13 @@ Sources: Baymard Institute research on [product lists and filtering](https://bay
 
 ## Phase 8 - Admin
 
-- [ ] Dashboard: category stats (`admin/stats/categories`)
-- [ ] Products table (search, category filter, pagination); create, edit (including the user guide), delete with confirmation; stock update
-- [ ] Categories table; create, edit, delete
-- [ ] Optimistic-concurrency (`409`) and validation (`400`) errors shown on the form
-- [ ] Unit tests: product form validation, delete confirmation, error display
+- [x] Dashboard: totals and a card per category from `admin/stats/categories` (products, units in stock, price range, average price, tags), each linking to its products
+- [x] Products table: keyword search (`search`, FULLTEXT; the product list has no text filter), category filter, pagination, all in the URL; create and edit on their own page (details, then the user guide as Markdown, its `##` headings sent as `guideSections` for the store's contents list); delete with confirmation; stock edited in place (Enter or leaving the field). The API caches list pages for a minute without clearing them on changes, so each row shows the product's details (cleared on every change) and deleted products drop out at once; a new product shows in the list once the cache expires
+- [x] Categories table; create and edit in a dialog, delete with confirmation
+- [x] Validation (`400`) errors shown next to their fields with the problem's `detail`; conflicts (`409`) explained: a duplicate SKU or slug, a product in a cart or order, a category that still has products. The API has no optimistic locking (the product `version` is not checked), so there is no stale-edit conflict to show
+- [x] Products saved without brand, rating or dimensions (the API returns `null`) show correctly in the store and the admin form
+- [x] Unit tests: product form conversion (parsing, guide sections, round trip, missing fields), dashboard, list filters and search, stock update (one request per change), delete confirmation and conflict, create, form validation, edit with field and conflict errors, category create, edit and delete (107 tests in all)
+- [x] Checked in a browser against the live API as `admin`: dashboard, create a product with a guide, update its stock, edit it and see the change in the store (price, rating, guide contents), delete it; create a category, a duplicate slug refused, delete it; products table at a mobile viewport; no console errors other than the expected `409`
 
 ## Phase 9 - End-to-end tests
 
