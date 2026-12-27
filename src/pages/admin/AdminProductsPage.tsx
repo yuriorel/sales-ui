@@ -1,4 +1,4 @@
-import { useMutation, useQueries, useQuery } from '@tanstack/react-query'
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Pencil, Plus, Search } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
@@ -70,11 +70,15 @@ function StockInput({ row }: { row: Row }) {
   )
 }
 
-function DeleteProduct({ row }: { row: Row }) {
+function DeleteProduct({ row, onDeleted }: { row: Row; onDeleted: (id: number) => void }) {
+  const queryClient = useQueryClient()
   const refresh = useRefreshCatalog()
   const remove = useMutation({
     mutationFn: () => api.DELETE('/api/v1/products/{id}', { params: { path: { id: row.id } } }),
     onSuccess: async () => {
+      // Drop the row and its details first, so the refresh does not ask for a product that is gone.
+      onDeleted(row.id)
+      queryClient.removeQueries({ queryKey: productQuery(row.id).queryKey })
       await refresh()
       toast.success('Product deleted', { description: row.name })
     },
@@ -98,7 +102,10 @@ export function AdminProductsPage() {
     enabled: !q,
   })
   const search = useQuery({ ...searchQuery(q, 'FULLTEXT'), enabled: !!q })
-  const ids = q ? (search.data?.hits.map((h) => h.productId) ?? []) : (list.data?.items.map((p) => p.id) ?? [])
+  const [deleted, setDeleted] = useState<number[]>([])
+  const ids = (
+    q ? (search.data?.hits.map((h) => h.productId) ?? []) : (list.data?.items.map((p) => p.id) ?? [])
+  ).filter((id) => !deleted.includes(id))
   const details = useQueries({ queries: ids.map((id) => productQuery(id)) })
 
   const error = list.error ?? search.error
@@ -204,7 +211,7 @@ export function AdminProductsPage() {
                         <Pencil />
                       </Link>
                     </Button>
-                    <DeleteProduct row={row} />
+                    <DeleteProduct row={row} onDeleted={(id) => setDeleted((d) => [...d, id])} />
                   </div>
                 </TableCell>
               </TableRow>

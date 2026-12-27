@@ -2,7 +2,7 @@
 
 A modern web storefront and admin console for the Sales Online API (`../sales`), with sign-in through the OAuth2 broker (`../oauth2broker`) or a username and password.
 
-Status: **approved**. Phases 0 to 8 done.
+Status: **approved**. Phases 0 to 9 done.
 
 ## Decisions
 
@@ -129,14 +129,14 @@ Sources: Baymard Institute research on [product lists and filtering](https://bay
 
 Run against the real stack: sales API (with Postgres, Redis, Kafka), broker (with Redis), UI on port 8080.
 
-- [ ] Playwright config with `webServer` starting `npm run preview`; `ignoreHTTPSErrors` for the broker login page
-- [ ] OAuth2 flow: sign in as `alice` on the broker form, land back signed in, sign out
-- [ ] Password flow: sign in as `customer`; register a new user
-- [ ] Shopping: browse a category, filter, open a product, read the guide, add to cart, change quantity, check out, see the order become `CONFIRMED`
-- [ ] Search in each mode and ask the assistant a question
-- [ ] Admin: sign in as `admin`, create, edit and delete a product and a category, update stock; non-admin is redirected away from `/admin`
-- [ ] Responsive check at a mobile viewport; no console errors
-- [ ] All defects found are fixed and the full suite passes
+- [x] Playwright config with `webServer` building and starting `npm run preview` (an already running server on 8080 is reused); `ignoreHTTPSErrors` for the broker login page. Tests in `e2e/`; a shared fixture fails any test whose page logs a console error
+- [x] OAuth2 flow: sign in as `alice` on the broker form, land back on the page signed in, sign out
+- [x] Password flow: sign in as `customer`; a signed-out visit to `/orders` goes to sign in and back; register a new user and see the profile
+- [x] Shopping (as a newly registered user, so no existing account changes): browse a category, filter by a tag, open a product, follow the guide contents, add to cart, change quantity, check out with an address, see the order become `CONFIRMED` and listed in the order history
+- [x] Search in each mode; ask the assistant in the header and on a product page
+- [x] Admin: sign in as `admin`, create a product with a guide, update its stock, edit it and see the change in the store, delete it; create, rename and delete a category; non-admin is redirected away from `/admin`
+- [x] Mobile viewport (390 px): menu, filter sheet, product, search, cart, orders, profile and admin pages with no sideways scrolling; no console errors in any test
+- [x] Defects found and fixed: signing out refetched the user, cart and order queries without credentials (two `401`s), because the cache reset ran before React rendered the sign-out; these queries are now enabled only while there is a session. Deleting a product refetched its details and logged a `404`; the row and its details are now dropped before the refresh. The full suite passes (12 tests)
 
 ## Phase 10 - Finish
 

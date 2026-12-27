@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { api, ApiError, data } from '@/api/client'
 import type { components } from '@/api/schema'
+import { hasSession } from '@/features/auth/session'
 import { useAuth } from '@/features/auth/useAuth'
 
 export type Cart = components['schemas']['Cart']
@@ -12,6 +13,7 @@ export const emptyCart: Cart = { items: [], total: 0 }
 export const cartQuery = queryOptions({
   queryKey: ['cart'],
   queryFn: () => data(api.GET('/api/v1/cart')),
+  enabled: hasSession,
 })
 
 const errorToast = (fallback: string) => (error: Error) =>

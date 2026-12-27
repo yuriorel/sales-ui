@@ -1,5 +1,6 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import { api, data } from '@/api/client'
+import { hasSession } from '@/features/auth/session'
 import type { components } from '@/api/schema'
 
 export type Order = components['schemas']['Order']
@@ -10,6 +11,7 @@ export const ordersQuery = (page: number) =>
     queryKey: ['orders', page],
     queryFn: () => data(api.GET('/api/v1/orders', { params: { query: { page, size: 10 } } })),
     placeholderData: keepPreviousData,
+    enabled: hasSession,
   })
 
 /// An order; polled every second while `poll` says its status is not final yet.
@@ -17,6 +19,7 @@ export const orderQuery = (id: string, poll: (status: OrderStatus) => boolean = 
   queryOptions({
     queryKey: ['order', id],
     queryFn: () => data(api.GET('/api/v1/orders/{id}', { params: { path: { id } } })),
+    enabled: hasSession,
     refetchInterval: (query) => (query.state.data && poll(query.state.data.status) ? 1000 : false),
   })
 

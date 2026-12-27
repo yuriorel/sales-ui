@@ -16,6 +16,10 @@ export function getSession() {
   return current
 }
 
+/// For `enabled` of queries that need a signed-in user. Read when the cache resets on sign-out, before React renders
+/// the change, so these queries are not refetched without credentials.
+export const hasSession = () => current !== null
+
 /// Listens for sign-in and sign-out (not for token refreshes).
 export function subscribe(listener: () => void) {
   listeners.add(listener)
