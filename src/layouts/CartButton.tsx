@@ -8,7 +8,7 @@ import { cartQuery } from '@/features/cart/queries'
 /// Cart link with the number of items, loaded for signed-in users.
 export function CartButton() {
   const { signedIn } = useAuth()
-  const { data: cart } = useQuery({ ...cartQuery, enabled: signedIn })
+  const { data: cart } = useQuery(cartQuery)
   const count = signedIn ? (cart?.items.reduce((n, i) => n + i.quantity, 0) ?? 0) : 0
   return (
     <Button asChild variant="ghost" size="icon" className="relative">
