@@ -2,7 +2,7 @@
 
 A modern web storefront and admin console for the Sales Online API (`../sales`), with sign-in through the OAuth2 broker (`../oauth2broker`) or a username and password.
 
-Status: **approved**. Phases 0 to 9 done.
+Status: **approved**. All phases done.
 
 ## Decisions
 
@@ -140,10 +140,10 @@ Run against the real stack: sales API (with Postgres, Redis, Kafka), broker (wit
 
 ## Phase 10 - Finish
 
-- [ ] Minimal README: prerequisites, run, test
-- [ ] `CLAUDE.md` updated with the commands and the architecture
-- [ ] `npm run lint`, `npm test`, `npm run build` and `npm run test:e2e` pass
-- [ ] UI running on `http://localhost:8080` against the running backends, ready for the user
+- [x] Minimal README: prerequisites, run, test, sign-in users
+- [x] `CLAUDE.md` updated with the commands, the backends and users, and the end-to-end test layout; `docs/architecture.md` has sequence diagrams of the home page and the admin dashboard
+- [x] `npm run lint`, `npm test` (107 tests), `npm run build` and `npm run test:e2e` (12 tests) pass. `.gitattributes` keeps LF line endings on checkout, so Prettier passes on Windows clones too
+- [x] UI running on `http://localhost:8080` (`npm run preview`) against the running backends, ready for the user
 
 ## Risks and assumptions
 
